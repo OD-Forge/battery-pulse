@@ -1,0 +1,103 @@
+/* Açılış ekranı. Her sitede aynı dosya kullanılır; siteye göre yalnızca --sp-* değişkenleri site.css'te değişir. */
+:root{
+  --sp-bg:#07090D;        /* zemin */
+  --sp-accent:#4A8EFF;    /* ürünün ana rengi: 2. sahne ışıması, halka, alt çizgi */
+  --sp-accent2:#9CC2FF;   /* ikinci renk: halkanın ve çubuğun degradesi */
+  --sp-text:#EEF2F8;
+  --sp-font:system-ui,sans-serif;                     /* sitenin başlık fontu */
+  --sp-mono:ui-monospace,Consolas,monospace;          /* sitenin etiket fontu */
+}
+@property --sr{syntax:'<length>';inherits:false;initial-value:0px}
+html.sp-on,html.sp-on body{overflow:hidden}
+#splash{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;overflow:hidden;direction:ltr;cursor:pointer;
+  background:var(--sp-bg);color:var(--sp-text);font-family:var(--sp-font)}
+#splash:empty{display:none}
+#splash,#splash *{box-sizing:border-box}
+
+/* zemin: ortada yumuşak ışıma, kenarlarda kararma */
+#splash .g1,#splash .g2,#splash .vig{position:absolute;inset:0;transition:opacity .6s ease}
+#splash .g1{background:radial-gradient(40% 36% at 50% 44%,rgba(96,110,220,.24),transparent 70%),radial-gradient(28% 24% at 46% 52%,rgba(140,110,230,.12),transparent 72%)}
+#splash .g2{opacity:0;background:radial-gradient(40% 36% at 50% 44%,color-mix(in srgb,var(--sp-accent) 26%,transparent),transparent 70%),
+  radial-gradient(28% 24% at 54% 52%,color-mix(in srgb,var(--sp-accent2) 14%,transparent),transparent 72%)}
+#splash.s2 .g1{opacity:0}#splash.s2 .g2{opacity:1}
+#splash .vig{background:radial-gradient(ellipse 120% 90% at 50% 45%,transparent 40%,rgba(0,0,0,.7))}
+
+/* tek sütun, ekranın ortasında: halka, 20px, isim, 8px, etiket satırı. Hiçbir yazı ekranın altına sabitlenmez */
+#splash .orta{position:relative;display:flex;flex-direction:column;align-items:center;transform:translateY(-2vh);
+  transition:transform .9s cubic-bezier(.6,0,.2,1),opacity .6s ease,filter .6s ease}
+#splash.out .orta{transform:translateY(-2vh) scale(.94);opacity:0;filter:blur(10px)}
+
+/* halka: dışta 1 ince iz + üstünde 1 ilerleme çizgisi, içte 1 noktalı çizgi */
+#splash .halka{position:relative;width:300px;height:300px}
+#splash .isik{position:absolute;inset:16%;border-radius:50%;filter:blur(30px);animation:spIn 1.4s ease .2s both;
+  background:radial-gradient(circle,rgba(110,120,255,.36),rgba(150,110,240,.12) 50%,transparent 72%)}
+#splash.s2 .isik{background:radial-gradient(circle,color-mix(in srgb,var(--sp-accent) 42%,transparent),color-mix(in srgb,var(--sp-accent2) 14%,transparent) 50%,transparent 72%)}
+#splash svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+#splash circle{fill:none}
+#splash .iz{stroke:rgba(255,255,255,.08);stroke-width:.6;animation:spIn 1s ease .2s both}
+#splash .nokta{stroke:rgba(255,255,255,.15);stroke-width:.6;stroke-dasharray:.6 2.4;transform-origin:100px 100px;animation:spIn 1.2s ease .5s both,spDon 40s linear infinite}
+#splash .dolan{stroke-width:1.2;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:opacity .6s ease}
+#splash .d2{opacity:0}#splash.s2 .d1{opacity:0}#splash.s2 .d2{opacity:1}
+#splash .kat{position:absolute;inset:0;display:grid;place-items:center}
+#splash .studyo{display:block;width:76%;max-width:none;height:auto;opacity:0;filter:blur(18px);transform:scale(1.18);animation:spLogo 1.5s cubic-bezier(.16,.84,.24,1) .15s forwards}
+#splash.s2 .studyo{animation:spLogoCik .5s ease forwards}
+#splash .ikon{position:relative;width:44%;aspect-ratio:1;border-radius:24%;overflow:hidden;opacity:0;filter:blur(14px);transform:scale(.6);
+  box-shadow:0 26px 50px -16px color-mix(in srgb,var(--sp-accent) 60%,transparent)}
+#splash .ikon img{display:block;width:100%;height:100%}
+#splash .ikon::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-130%)}
+#splash.s3 .ikon{animation:spPop .9s cubic-bezier(.34,1.56,.64,1) forwards}
+#splash.s3 .ikon::after{animation:spParla .9s ease .85s forwards}
+
+/* isim: halkanın 20px altında; iki sahnenin yazısı aynı kutuda, aynı üst hizada */
+#splash .isim{position:relative;width:min(560px,90vw);height:96px;margin-top:20px}
+#splash .yazi{position:absolute;inset:0 0 auto;display:flex;justify-content:center;line-height:1.1;white-space:nowrap}
+#splash .yazi i{display:inline-block;font-style:normal;overflow:hidden;padding-bottom:.08em}
+#splash .yazi i.bos{width:.5em}
+#splash .yazi i b{display:inline-block;font-weight:inherit;transform:translateY(110%)}
+#splash .y1{font-weight:300;font-size:36px;letter-spacing:.38em;padding-left:.38em}
+#splash .y1 i b{animation:spCik .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.55s + var(--i)*50ms)}
+#splash.s2 .y1 i b{transform:none;animation:spGit .5s cubic-bezier(.6,0,.4,1) forwards;animation-delay:calc(var(--i)*35ms)}
+#splash .y2{font-weight:700;font-size:44px;letter-spacing:-.02em}
+#splash .y2.uzun{font-size:30px}
+#splash .y2 .ad{display:inline-flex;flex-direction:column;align-items:stretch}
+#splash .y2 .satir{display:flex;justify-content:center}
+#splash.s3 .y2 i b{animation:spCik .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.25s + var(--i)*45ms)}
+#splash .cizgi{height:2px;margin-top:10px;border-radius:2px;background:var(--sp-accent);transform:scaleX(0);transform-origin:0 50%}
+#splash.s3 .cizgi{transform:scaleX(1);transition:transform .7s cubic-bezier(.22,1,.36,1) .85s}
+
+/* etiket satırı: SOFTWARE STUDIO, çubuk, sayı. İsmin hemen altında */
+#splash .etiket{display:flex;align-items:center;gap:14px;margin-top:8px;white-space:nowrap;font:500 10.5px/1 var(--sp-mono);letter-spacing:.3em;
+  color:color-mix(in srgb,var(--sp-text) 55%,transparent);animation:spIn .8s ease 1s both}
+#splash .etiket span{transition:opacity .3s}
+#splash .etiket span.sol{opacity:0}
+#splash .etiket u{position:relative;display:block;width:64px;height:1px;overflow:hidden;background:rgba(255,255,255,.12);text-decoration:none}
+#splash .etiket u i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(var(--p,0));background:linear-gradient(90deg,#8FA0FF,#C2B0FF)}
+#splash.s2 .etiket u i{background:linear-gradient(90deg,var(--sp-accent),var(--sp-accent2))}
+#splash .etiket em{min-width:3ch;font-style:normal;text-align:right;letter-spacing:.12em;color:rgba(255,255,255,.85)}
+
+/* sayfa ortadan dışa açılır */
+#splash.iris{-webkit-mask:radial-gradient(circle at 50% 46%,transparent calc(var(--sr) - 140px),#000 var(--sr));mask:radial-gradient(circle at 50% 46%,transparent calc(var(--sr) - 140px),#000 var(--sr));
+  transition:--sr 1.25s cubic-bezier(.7,0,.2,1);pointer-events:none}
+#splash.iris.open{--sr:160vmax}
+@keyframes spIn{from{opacity:0}}
+@keyframes spDon{to{transform:rotate(360deg)}}
+@keyframes spLogo{to{opacity:1;filter:blur(0);transform:none}}
+@keyframes spLogoCik{from{opacity:1;filter:blur(0);transform:none}to{opacity:0;filter:blur(12px);transform:scale(.9)}}
+@keyframes spPop{to{opacity:1;filter:blur(0);transform:none}}
+@keyframes spParla{to{transform:translateX(130%)}}
+@keyframes spCik{to{transform:none}}
+@keyframes spGit{from{transform:none}to{transform:translateY(-110%)}}
+@media(max-width:600px){
+  #splash .halka{width:60vw;height:60vw}
+  #splash .isim{height:80px}
+  #splash .y1{font-size:clamp(20px,6vw,30px)}
+  #splash .y2{font-size:clamp(28px,9vw,40px)}
+  #splash .y2.uzun{font-size:clamp(20px,6vw,28px)}
+}
+@media(prefers-reduced-motion:reduce){
+  #splash *,#splash *::before,#splash *::after{animation:none!important;transition:opacity .4s ease!important;filter:none!important}
+  #splash .orta,#splash .studyo,#splash .ikon,#splash .yazi i b,#splash .cizgi{transform:none!important}
+  #splash .studyo{opacity:1}#splash.s2 .studyo,#splash.s2 .y1,#splash .y2{opacity:0}
+  #splash.s3 .ikon,#splash.s3 .y2{opacity:1}
+  #splash.iris{-webkit-mask:none;mask:none;transition:opacity .4s!important}#splash.iris.open{opacity:0}
+}

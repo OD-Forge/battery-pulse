@@ -1,0 +1,102 @@
+/* Dil seçici ve dil değişim efekti. Her sitede aynı dosya kullanılır;
+   siteye göre yalnızca aşağıdaki --ls-* renkleri site.css içindeki :root'ta değiştirilir. */
+:root{
+  --ls-acc:#3185ff;      /* logonun ana rengi: seçili dil, odak, ışık */
+  --ls-acc2:#a46bff;     /* logonun ikinci rengi: degrade ve ışık bandı */
+  --ls-acc3:#f2a93b;     /* kenar çizgisinin sağ alt köşesindeki hafif renk */
+  --ls-tx:#8fb5ff;       /* ana rengin açık tonu: ikon, dil kodu, bandın en parlak yeri */
+  --ls-on:#ffffff;       /* ana renk üstündeki yazı */
+  --ls-p1:#121a30;       /* pencere zemini, üst */
+  --ls-p2:#070c1a;       /* pencere zemini, alt */
+  --ls-ink:#eef0ff;      /* ana yazı */
+  --ls-mute:#9aa3c2;     /* ikincil yazı */
+  --ls-font:system-ui,sans-serif;
+  --ls-mono:ui-monospace,Consolas,monospace;
+}
+
+/* buton */
+.ls{position:relative;flex:none}
+.ls-btn{display:inline-flex;align-items:center;gap:7px;height:38px;margin:0;padding:0 11px 0 10px;border-radius:12px;cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--ls-tx) 18%,transparent);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015));color:var(--ls-ink);
+  font:500 11.5px/1 var(--ls-mono);letter-spacing:.08em;transition:border-color .25s,background .25s,box-shadow .25s}
+.ls-btn:hover,.ls.open .ls-btn{border-color:color-mix(in srgb,var(--ls-tx) 55%,transparent);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--ls-acc) 12%,transparent),0 8px 24px -10px color-mix(in srgb,var(--ls-acc) 60%,transparent)}
+.ls-btn:focus-visible{outline:2px solid var(--ls-tx);outline-offset:3px}
+.ls-btn .g{flex:none;width:16px;height:16px;color:var(--ls-tx);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.ls-btn:hover .g,.ls.open .ls-btn .g{transform:rotate(200deg)}
+.ls-btn .c{flex:none;width:12px;height:12px;color:var(--ls-mute);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.ls.open .ls-btn .c{transform:rotate(180deg)}
+.ls.busy .ls-btn .g{animation:lsSpin .8s linear infinite}
+.ls-cur{display:inline-block;min-width:2ch;text-align:center}
+@keyframes lsSpin{to{transform:rotate(360deg)}}
+
+/* karartma */
+.ls-backdrop{position:fixed;inset:0;z-index:1000;background:color-mix(in srgb,var(--ls-p2) 40%,rgba(0,0,0,.6));
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+html.ls-open .ls-backdrop{opacity:1;visibility:visible}
+
+/* pencere: her ekranda tam ortada */
+.ls-panel,.ls-panel *{box-sizing:border-box}
+.ls-panel{position:fixed;left:50%;top:50%;z-index:1001;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);
+  overflow:hidden;padding:16px;border-radius:22px;direction:ltr;text-align:left;color:var(--ls-ink);font-family:var(--ls-font);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--ls-p1) 94%,transparent),color-mix(in srgb,var(--ls-p2) 96%,transparent));
+  border:1px solid color-mix(in srgb,var(--ls-tx) 18%,transparent);
+  -webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.03),inset 0 1px 0 rgba(255,255,255,.08),
+    0 0 120px -40px color-mix(in srgb,var(--ls-acc2) 45%,transparent);
+  opacity:0;visibility:hidden;transform:translate(-50%,-46%) scale(.96);
+  transition:opacity .28s ease,transform .45s cubic-bezier(.2,.9,.2,1),visibility .45s}
+html.ls-open .ls-panel{opacity:1;visibility:visible;transform:translate(-50%,-50%);transition-delay:0s;transition-duration:.28s,.45s,0s}
+.ls-panel::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--ls-tx) 60%,transparent),color-mix(in srgb,var(--ls-acc2) 20%,transparent) 35%,transparent 60%,color-mix(in srgb,var(--ls-acc3) 25%,transparent));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.ls-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ls-title{font:500 10.5px/1.4 var(--ls-font);letter-spacing:.22em;text-transform:uppercase;color:var(--ls-mute)}
+.ls-title:is(:lang(ar),:lang(fa),:lang(hi),:lang(th),:lang(zh),:lang(ja),:lang(ko)){font-size:12.5px;letter-spacing:0}
+.ls-count{font:500 10.5px/1.5 var(--ls-mono);color:var(--ls-ink);border:1px solid color-mix(in srgb,var(--ls-tx) 18%,transparent);border-radius:999px;padding:2px 9px}
+
+/* arama */
+.ls-find{position:relative;display:block;margin:0 0 12px}
+.ls-find svg{position:absolute;left:13px;top:50%;width:16px;height:16px;margin-top:-8px;color:var(--ls-mute);pointer-events:none}
+.ls-search{display:block;width:100%;height:42px;margin:0;padding:0 12px 0 38px;border-radius:12px;outline:none;-webkit-appearance:none;appearance:none;
+  border:1px solid color-mix(in srgb,var(--ls-tx) 18%,transparent);background:rgba(255,255,255,.035);color:var(--ls-ink);
+  font:400 16px/1.2 var(--ls-font);transition:border-color .2s,box-shadow .2s}
+.ls-search::placeholder{color:var(--ls-mute);opacity:1}
+.ls-search:focus{border-color:color-mix(in srgb,var(--ls-tx) 60%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--ls-acc) 14%,transparent)}
+
+/* dil kartları */
+.ls-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:min(52vh,420px);overflow:auto;overscroll-behavior:contain;
+  padding:2px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ls-tx) 25%,transparent) transparent}
+.ls-item{position:relative;display:flex;align-items:center;gap:10px;min-width:0;margin:0;padding:10px;border-radius:12px;border:1px solid transparent;
+  text-align:left;cursor:pointer;color:var(--ls-ink);background:rgba(255,255,255,.02);overflow:hidden;font-family:inherit;
+  opacity:0;transform:translateY(8px);transition:background .2s,border-color .2s,transform .45s cubic-bezier(.2,.9,.2,1),opacity .35s}
+html.ls-open .ls-item{opacity:1;transform:none;transition-delay:0s,0s,calc(var(--i)*14ms),calc(var(--i)*14ms)}
+.ls-item:hover,.ls-item:focus-visible{background:color-mix(in srgb,var(--ls-acc) 10%,transparent);border-color:color-mix(in srgb,var(--ls-tx) 30%,transparent);outline:none}
+.ls-item::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(120px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--ls-tx) 18%,transparent),transparent 60%)}
+.ls-item:hover::after{opacity:1}
+.ls-code{flex:none;display:grid;place-items:center;width:34px;height:26px;border-radius:8px;font:500 10.5px/1 var(--ls-mono);letter-spacing:.06em;
+  color:var(--ls-tx);background:color-mix(in srgb,var(--ls-acc) 10%,transparent);border:1px solid color-mix(in srgb,var(--ls-tx) 22%,transparent)}
+.ls-names{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.ls-names b{font-weight:600;font-size:14px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ls-names i{font-style:normal;font-size:11px;letter-spacing:0;color:var(--ls-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ls-item .ck{position:absolute;right:11px;top:50%;width:16px;height:16px;margin-top:-8px;color:#fff;opacity:0;transform:scale(.4);transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.2,1.4)}
+.ls-item.on{padding-right:32px;border-color:color-mix(in srgb,var(--ls-tx) 60%,transparent);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--ls-acc) 24%,transparent),color-mix(in srgb,var(--ls-acc2) 14%,transparent))}
+.ls-item.on .ls-code{color:var(--ls-on);background:var(--ls-acc);border-color:var(--ls-acc)}
+.ls-item.on .ck{opacity:1;transform:none}
+.ls-item.hide{display:none}
+.ls-empty{grid-column:1/-1;padding:18px;text-align:center;color:var(--ls-mute);font-size:14px}
+@media(max-width:640px){.ls-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:calc(100dvh - 190px)}}
+
+/* dil değişince yukarıdan aşağı geçen ışık bandı */
+.ls-sweep{position:fixed;inset:0;z-index:900;overflow:hidden;pointer-events:none;opacity:0}
+.ls-sweep::before{content:"";position:absolute;left:0;right:0;top:0;height:38vh;transform:translateY(-40vh);
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--ls-acc) 8%,transparent) 40%,color-mix(in srgb,var(--ls-acc2) 18%,transparent) 47%,
+    color-mix(in srgb,var(--ls-tx) 38%,transparent) 50%,color-mix(in srgb,var(--ls-acc) 8%,transparent) 60%,transparent)}
+.ls-sweep.run{opacity:1}
+.ls-sweep.run::before{animation:lsSweep .9s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes lsSweep{to{transform:translateY(102vh)}}
+@media(prefers-reduced-motion:reduce){.ls-sweep{display:none}
+  .ls-btn .g,.ls-btn .c,.ls-panel,.ls-backdrop,.ls-item,.ls-item .ck{transition:none!important}.ls.busy .ls-btn .g{animation:none}}
