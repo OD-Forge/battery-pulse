@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://od-forge.github.io/battery-pulse/sitemap.xml
